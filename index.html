@@ -768,9 +768,10 @@ html body .gpg-ico{width:40px;height:40px;flex:0 0 40px;}
   const BASE='https://api.listenbrainz.org/1/user/'+encodeURIComponent(USERNAME);
   const NOW_API=BASE+'/playing-now';
   const LAST_API=BASE+'/listens?count=1';
-  let busy=false,artRequest=0;
+  let busy=false,artRequest=0,lastTrackKey='';
 
   function showIdle(message){
+    lastTrackKey='';
     status.textContent='LISTENBRAINZ · IDLE';
     track.textContent=message||'Belum ada aktivitas musik';
     artist.textContent='Aktivitas musik akan muncul otomatis di sini';
@@ -836,6 +837,9 @@ html body .gpg-ico{width:40px;height:40px;flex:0 0 40px;}
     const title=meta.track_name||'Judul tidak diketahui';
     const by=meta.artist_name||'Artis tidak diketahui';
     const release=meta.release_name||'';
+    const key=mode+'|'+title+'|'+by+'|'+release;
+    if(key===lastTrackKey)return;
+    lastTrackKey=key;
     track.textContent=title;
     artist.textContent=release?by+' · '+release:by;
     status.textContent=mode==='live'?'LISTENBRAINZ · NOW PLAYING':'LISTENBRAINZ · TERAKHIR DIPUTAR';
