@@ -754,6 +754,21 @@ html body .gpg-ico{width:40px;height:40px;flex:0 0 40px;}
 .np-play{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:.25rem;min-height:34px;padding:0 .75rem;border-radius:999px;background:linear-gradient(135deg,#d946a0,#b5308a);color:#fff;font-size:.68rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .2s,box-shadow .25s;box-shadow:0 3px 8px rgba(217,70,160,.3);}
 .np-play:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(217,70,160,.42);}
 [data-theme="dark"] .np-play{background:linear-gradient(135deg,#e879c7,#c454a3);box-shadow:0 3px 8px rgba(232,121,199,.28);}
+/* ── ListenBrainz Now Playing ── */
+.lb-card{background:rgba(38,120,190,.07);border-color:rgba(38,120,190,.2);}
+[data-theme="dark"] .lb-card{background:rgba(96,165,250,.07);border-color:rgba(96,165,250,.18);}
+.lb-art{color:#3988c9;background:linear-gradient(135deg,rgba(56,139,207,.15),rgba(56,139,207,.32));overflow:hidden;}
+[data-theme="dark"] .lb-art{color:#7dbbfa;}
+.lb-art img{width:100%;height:100%;object-fit:cover;display:block;}
+.lb-status{color:#3988c9;}
+[data-theme="dark"] .lb-status{color:#7dbbfa;}
+.lb-dot{background:#3988c9;animation:lbPulse 1.8s ease-in-out infinite;}
+[data-theme="dark"] .lb-dot{background:#7dbbfa;}
+@keyframes lbPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(56,139,207,.25)}50%{opacity:.55;box-shadow:0 0 0 4px rgba(56,139,207,0)}}
+.lb-play{background:linear-gradient(135deg,#3988c9,#2867a8);box-shadow:0 3px 8px rgba(56,139,207,.25);}
+.lb-play:hover{box-shadow:0 5px 12px rgba(56,139,207,.38);}
+[data-theme="dark"] .lb-play{background:linear-gradient(135deg,#60a5fa,#3b82f6);box-shadow:0 3px 8px rgba(96,165,250,.25);}
+
 /* ══════════════════════
    S4 — GAMES
 ══════════════════════ */
@@ -1944,6 +1959,15 @@ html[data-theme=dark] body .mm-calendar{background:rgba(20,28,60,.75)!important}
           </div>
           <a class="np-play np-profile-link" href="https://www.last.fm/user/Cyrro2021" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil Last.fm">Kunjungi <span aria-hidden="true">↗</span></a>
         </div>
+        <div class="np-card lb-card" id="lbCard" aria-live="polite">
+          <div class="np-art-fallback lb-art" id="lbArt" aria-hidden="true">♫</div>
+          <div class="np-body">
+            <div class="np-status lb-status"><span class="np-dot lb-dot"></span><span id="lbStatus">LISTENBRAINZ · NOW PLAYING</span></div>
+            <div class="np-track" id="lbTrack">Memuat aktivitas musik…</div>
+            <div class="np-artist" id="lbArtist">Menghubungkan ke ListenBrainz</div>
+          </div>
+          <a class="np-play lb-play" href="https://listenbrainz.org/user/u%2FCyrro/" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil ListenBrainz">Profil <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </div>
     <div class="scroll-card">
@@ -2642,7 +2666,80 @@ obs('.s6-pre,.s6-name,.s6-tagline,.s6-socials,.s6-sig',el=>el.classList.add('vis
     });
 })();
 
-/* ── Last.fm profile card: static link; API polling removed ── */
+/* ── ListenBrainz Now Playing ── */
+(function(){
+  const card=document.getElementById('lbCard');
+  const art=document.getElementById('lbArt');
+  const status=document.getElementById('lbStatus');
+  const track=document.getElementById('lbTrack');
+  const artist=document.getElementById('lbArtist');
+  if(!card||!art||!status||!track||!artist)return;
+
+  const USERNAME='u/Cyrro';
+  const API='https://api.listenbrainz.org/1/user/'+encodeURIComponent(USERNAME)+'/playing-now';
+  const PROFILE='https://listenbrainz.org/user/u%2FCyrro/';
+
+  function showIdle(message){
+    status.textContent='LISTENBRAINZ · IDLE';
+    track.textContent=message||'Tidak sedang memutar';
+    artist.textContent='Aktivitas musik akan muncul otomatis di sini';
+    art.textContent='♫';
+    art.querySelectorAll('img').forEach(img=>img.remove());
+    card.dataset.playing='false';
+  }
+
+  function showTrack(listen){
+    const meta=listen&&listen.track_metadata;
+    if(!meta){showIdle();return;}
+    const title=meta.track_name||'Judul tidak diketahui';
+    const by=meta.artist_name||'Artis tidak diketahui';
+    const release=meta.release_name||'';
+    track.textContent=title;
+    artist.textContent=release?by+' · '+release:by;
+    status.textContent='LISTENBRAINZ · NOW PLAYING';
+    art.textContent='';
+    art.querySelectorAll('img').forEach(img=>img.remove());
+    const mapping=meta.mbid_mapping||{};
+    const mbid=Array.isArray(mapping.release_mbid)?mapping.release_mbid[0]:mapping.release_mbid;
+    const cover=meta.additional_info&&(meta.additional_info.art_url||meta.additional_info.image_url);
+    const src=cover||(mbid?'https://coverartarchive.org/release/'+encodeURIComponent(mbid)+'/front-250':'');
+    if(src){
+      const img=document.createElement('img');
+      img.alt='Sampul album';
+      img.loading='lazy';
+      img.referrerPolicy='no-referrer';
+      img.src=src;
+      img.onerror=()=>img.remove();
+      art.appendChild(img);
+    }else{
+      art.textContent='♫';
+    }
+    card.dataset.playing='true';
+  }
+
+  let busy=false;
+  async function refresh(){
+    if(busy||document.visibilityState==='hidden')return;
+    busy=true;
+    try{
+      const response=await fetch(API,{cache:'no-store',headers:{'Accept':'application/json'}});
+      if(!response.ok)throw new Error('ListenBrainz HTTP '+response.status);
+      const data=await response.json();
+      const listens=data&&data.payload&&Array.isArray(data.payload.listens)?data.payload.listens:[];
+      if(listens.length)showTrack(listens[0]);
+      else showIdle();
+    }catch(error){
+      console.warn('ListenBrainz now-playing fetch failed:',error);
+      showIdle('Belum dapat memuat data');
+      artist.textContent='Coba lagi sebentar lagi';
+      status.textContent='LISTENBRAINZ · OFFLINE';
+    }finally{busy=false;}
+  }
+
+  refresh();
+  setInterval(refresh,30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+})();
 
 /* ── UwU MODE ── */
 (function(){
@@ -2652,7 +2749,7 @@ obs('.s6-pre,.s6-name,.s6-tagline,.s6-socials,.s6-sig',el=>el.classList.add('vis
   if(!toggleBtn||!menu||!uwuSwitch)return;
 
   // elemen/container yang TIDAK boleh disentuh (data faktual / nama header / API luar)
-  const EXCLUDE_SELECTOR='#npCard, #wvCard, #mmCalClock, #mmCalGrid, .uwu-toggle, #uwuMenu, .gcard-id-val, nav, script, style, noscript, textarea, input';
+  const EXCLUDE_SELECTOR='#npCard, #lbCard, #wvCard, #mmCalClock, #mmCalGrid, .uwu-toggle, #uwuMenu, .gcard-id-val, nav, script, style, noscript, textarea, input';
 
   // nama plesetan buat "Windah Basudara" — dipilih acak tiap mode UwU diaktifkan
   const WINDAH_NAMES=['Windah Habatusauda','Windah Barusadar','Windah Batubara','Windah Berusaha','Sarwindah'];
