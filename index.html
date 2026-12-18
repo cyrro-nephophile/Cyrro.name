@@ -1775,6 +1775,56 @@ html body .wv-btn{font-size:.8rem;padding:.65rem 1.1rem}
   html body .sc-text{padding:2.8rem 2.9rem 3rem}
   html body .sc-desc{font-size:1.12rem}
 }
+@media(max-width:560px){
+  html body #lbCard{
+    display:grid;
+    grid-template-columns:56px minmax(0,1fr);
+    align-items:center;
+    column-gap:.9rem;
+    row-gap:.75rem;
+    padding:1rem;
+    overflow:visible;
+  }
+  html body #lbCard .lb-art{
+    width:56px;height:56px;
+    grid-column:1;grid-row:1;
+  }
+  html body #lbCard .np-body{
+    grid-column:2;grid-row:1;
+    min-width:0;width:100%;
+  }
+  html body #lbCard .np-status{
+    font-size:.58rem;
+    letter-spacing:.045em;
+  }
+  html body #lbCard .np-track{
+    font-size:1rem;
+    line-height:1.35;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+  }
+  html body #lbCard .np-artist{
+    font-size:.78rem;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.35;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+  }
+  html body #lbCard .lb-play{
+    grid-column:2;grid-row:2;
+    justify-self:start;
+    min-height:36px;
+    padding:0 1rem;
+    font-size:.72rem;
+  }
+}
 [data-theme=dark] html body .scroll-card,html[data-theme=dark] body .scroll-card{box-shadow:0 14px 40px rgba(0,0,0,.35)}
 
 /* ===== V12 OPTIMASI: tanpa backdrop-filter, kaca dibikin solid agar tetap terbaca ===== */
