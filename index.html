@@ -1811,6 +1811,11 @@ html body .wv-btn{font-size:.8rem;padding:.65rem 1.1rem}
 @media(prefers-reduced-motion:reduce){.lb-card[data-playing="true"] .lb-art::before,.lb-card[data-playing="true"] .lb-art::after{animation:none;opacity:.35}}
 .lb-actions{grid-area:action;display:grid;grid-template-columns:1fr;gap:.55rem;width:100%}
 .lb-actions .lb-play{width:100%;box-sizing:border-box;min-height:44px;justify-content:center}
+.lb-actions>.lb-play{grid-area:auto;display:flex;position:relative;z-index:1;min-width:0;justify-self:stretch}
+.lb-actions{position:relative;z-index:1;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(44px,auto)}
+.lb-actions>.lb-listen{grid-row:1}
+.lb-actions>a[aria-label="Kunjungi profil ListenBrainz"]{grid-row:2}
+
 .lb-listen{background:linear-gradient(135deg,#1d9b73,#147a5a);box-shadow:0 3px 8px rgba(29,155,115,.24)}
 .lb-listen:hover{box-shadow:0 5px 12px rgba(29,155,115,.38)}
 .lb-listen[aria-disabled="true"]{opacity:.55;pointer-events:none}
@@ -2767,21 +2772,29 @@ obs('.s6-pre,.s6-name,.s6-tagline,.s6-socials,.s6-sig',el=>el.classList.add('vis
     art.textContent='';
     art.querySelectorAll('img').forEach(img=>img.remove());
     const mapping=meta.mbid_mapping||{};
-    const mbid=Array.isArray(mapping.release_mbid)?mapping.release_mbid[0]:mapping.release_mbid;
     const info=meta.additional_info||{};
-    const cover=info.art_url||info.image_url||info.cover_art_url||info.album_art_url||info.coverart_url||'';
-    const src=cover||(mbid?'https://coverartarchive.org/release/'+encodeURIComponent(mbid)+'/front-250':'');
-    if(src){
+    const firstValue=value=>Array.isArray(value)?value[0]:value;
+    const caaRelease=firstValue(mapping.caa_release_mbid)||firstValue(mapping.release_mbid)||firstValue(info.release_mbid)||meta.release_mbid||'';
+    const caaId=firstValue(mapping.caa_id)||'';
+    const cover=info.art_url||info.image_url||info.cover_art_url||info.album_art_url||info.coverart_url||meta.art_url||meta.image_url||'';
+    const candidates=[];
+    if(cover)candidates.push(cover);
+    if(caaRelease&&caaId)candidates.push('https://coverartarchive.org/release/'+encodeURIComponent(caaRelease)+'/'+encodeURIComponent(caaId)+'-250.jpg');
+    if(caaRelease)candidates.push('https://coverartarchive.org/release/'+encodeURIComponent(caaRelease)+'/front-250');
+    const releaseGroup=firstValue(mapping.release_group_mbid)||firstValue(info.release_group_mbid)||'';
+    if(releaseGroup)candidates.push('https://coverartarchive.org/release-group/'+encodeURIComponent(releaseGroup)+'/front-250');
+    const loadArtwork=index=>{
+      if(index>=candidates.length){art.textContent='♫';return;}
       const img=document.createElement('img');
       img.alt='Sampul album';
       img.loading='eager';
+      img.decoding='async';
       img.referrerPolicy='no-referrer';
-      img.src=src;
-      img.onerror=()=>img.remove();
+      img.onerror=()=>{img.remove();loadArtwork(index+1)};
+      img.src=candidates[index];
       art.appendChild(img);
-    }else{
-      art.textContent='♫';
-    }
+    };
+    loadArtwork(0);
     card.dataset.playing='true';
     if(listenButton){
       listenButton.href='https://music.youtube.com/search?q='+encodeURIComponent(title+' '+by);
