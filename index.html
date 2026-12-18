@@ -1775,57 +1775,33 @@ html body .wv-btn{font-size:.8rem;padding:.65rem 1.1rem}
   html body .sc-text{padding:2.8rem 2.9rem 3rem}
   html body .sc-desc{font-size:1.12rem}
 }
+/* ListenBrainz: clear hierarchy + spacious artwork-first card */
+.lb-card{display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-areas:"heading heading" "art body" "action action";align-items:center;column-gap:1.1rem;row-gap:.9rem;padding:1.1rem;overflow:visible;background:rgba(38,120,190,.07);border-color:rgba(38,120,190,.2)}
+.lb-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0}
+.lb-live-mark{display:inline-flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:700;letter-spacing:.1em;color:#287bb8}
+.lb-live-mark i{width:8px;height:8px;border-radius:50%;background:#2d9be0;box-shadow:0 0 0 4px rgba(45,155,224,.13);animation:lbPulse 1.8s ease-in-out infinite}
+.lb-source{font-size:.62rem;letter-spacing:.1em;color:var(--text-muted);white-space:nowrap}
+.lb-art{grid-area:art;width:116px;height:116px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.lb-card .np-body{grid-area:body;min-width:0;width:100%;overflow:hidden}
+.lb-card .np-track{font-size:1.08rem;line-height:1.3;font-weight:700;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.lb-card .np-artist{font-size:.86rem;line-height:1.45;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:.45rem}
+.lb-play{grid-area:action;justify-self:stretch;min-height:40px;justify-content:center;border-radius:10px;font-size:.76rem}
+[data-theme="dark"] .lb-card{background:rgba(96,165,250,.07);border-color:rgba(96,165,250,.18)}
+[data-theme="dark"] .lb-live-mark{color:#7dbbfa}
 @media(max-width:560px){
-  html body #lbCard{
-    display:grid;
-    grid-template-columns:56px minmax(0,1fr);
-    align-items:center;
-    column-gap:.9rem;
-    row-gap:.75rem;
-    padding:1rem;
-    overflow:visible;
-  }
-  html body #lbCard .lb-art{
-    width:56px;height:56px;
-    grid-column:1;grid-row:1;
-  }
-  html body #lbCard .np-body{
-    grid-column:2;grid-row:1;
-    min-width:0;width:100%;
-  }
-  html body #lbCard .np-status{
-    font-size:.58rem;
-    letter-spacing:.045em;
-  }
-  html body #lbCard .np-track{
-    font-size:1rem;
-    line-height:1.35;
-    white-space:normal;
-    overflow-wrap:anywhere;
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    overflow:hidden;
-  }
-  html body #lbCard .np-artist{
-    font-size:.78rem;
-    white-space:normal;
-    overflow-wrap:anywhere;
-    line-height:1.35;
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    overflow:hidden;
-  }
-  html body #lbCard .lb-play{
-    grid-column:2;grid-row:2;
-    justify-self:start;
-    min-height:36px;
-    padding:0 1rem;
-    font-size:.72rem;
-  }
+ html body #lbCard{grid-template-columns:104px minmax(0,1fr);column-gap:.9rem;row-gap:.85rem;padding:1rem}
+ html body #lbCard .lb-art{width:104px;height:104px}
+ html body #lbCard .np-body{min-width:0;width:100%}
+ html body #lbCard .np-track{font-size:1rem;line-height:1.35;-webkit-line-clamp:3}
+ html body #lbCard .np-artist{font-size:.8rem;line-height:1.4;-webkit-line-clamp:3}
+ html body #lbCard .lb-play{grid-column:1/-1;min-height:42px}
 }
-[data-theme=dark] html body .scroll-card,html[data-theme=dark] body .scroll-card{box-shadow:0 14px 40px rgba(0,0,0,.35)}
+@media(max-width:370px){
+ html body #lbCard{grid-template-columns:88px minmax(0,1fr);column-gap:.75rem;padding:.85rem}
+ html body #lbCard .lb-art{width:88px;height:88px}
+ html body #lbCard .np-track{font-size:.92rem}
+ html body #lbCard .np-artist{font-size:.74rem}
+}[data-theme=dark] html body .scroll-card,html[data-theme=dark] body .scroll-card{box-shadow:0 14px 40px rgba(0,0,0,.35)}
 
 /* ===== V12 OPTIMASI: tanpa backdrop-filter, kaca dibikin solid agar tetap terbaca ===== */
 @keyframes twOp{to{opacity:.35}}
@@ -2000,6 +1976,18 @@ html[data-theme=dark] body .mm-calendar{background:rgba(20,28,60,.75)!important}
         <div class="sc-icon">🎵</div>
         <div class="sc-name">Musik</div>
         <div class="sc-desc">Playlist yang tepat bisa mengubah suasana hati dalam sekejap. Dari yang chill sampai yang bikin semangat — musik selalu jadi teman setia.</div>
+        <div class="np-card lb-card" id="lbCard" aria-live="polite">
+          <div class="lb-heading">
+            <span class="lb-live-mark"><i></i> SEKARANG DIPUTAR</span>
+            <span class="lb-source">LISTENBRAINZ</span>
+          </div>
+          <div class="np-art-fallback lb-art" id="lbArt" aria-hidden="true">♫</div>
+          <div class="np-body">
+            <div class="np-track" id="lbTrack">Memuat aktivitas musik…</div>
+            <div class="np-artist" id="lbArtist">Menghubungkan ke ListenBrainz</div>
+          </div>
+          <a class="np-play lb-play" href="https://listenbrainz.org/user/u%2FCyrro/" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil ListenBrainz">Lihat profil <span aria-hidden="true">↗</span></a>
+        </div>
         <div class="np-card np-profile-card" id="npCard">
           <div class="np-art-fallback np-profile-icon" aria-hidden="true">♫</div>
           <div class="np-body">
@@ -2008,15 +1996,6 @@ html[data-theme=dark] body .mm-calendar{background:rgba(20,28,60,.75)!important}
             <div class="np-artist">Riwayat musik &amp; scrobble-ku</div>
           </div>
           <a class="np-play np-profile-link" href="https://www.last.fm/user/Cyrro2021" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil Last.fm">Kunjungi <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="np-card lb-card" id="lbCard" aria-live="polite">
-          <div class="np-art-fallback lb-art" id="lbArt" aria-hidden="true">♫</div>
-          <div class="np-body">
-            <div class="np-status lb-status"><span class="np-dot lb-dot"></span><span id="lbStatus">LISTENBRAINZ · NOW PLAYING</span></div>
-            <div class="np-track" id="lbTrack">Memuat aktivitas musik…</div>
-            <div class="np-artist" id="lbArtist">Menghubungkan ke ListenBrainz</div>
-          </div>
-          <a class="np-play lb-play" href="https://listenbrainz.org/user/u%2FCyrro/" target="_blank" rel="noopener noreferrer" aria-label="Kunjungi profil ListenBrainz">Profil <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
@@ -2751,12 +2730,13 @@ obs('.s6-pre,.s6-name,.s6-tagline,.s6-socials,.s6-sig',el=>el.classList.add('vis
     art.querySelectorAll('img').forEach(img=>img.remove());
     const mapping=meta.mbid_mapping||{};
     const mbid=Array.isArray(mapping.release_mbid)?mapping.release_mbid[0]:mapping.release_mbid;
-    const cover=meta.additional_info&&(meta.additional_info.art_url||meta.additional_info.image_url);
+    const info=meta.additional_info||{};
+    const cover=info.art_url||info.image_url||info.cover_art_url||info.album_art_url||info.coverart_url||'';
     const src=cover||(mbid?'https://coverartarchive.org/release/'+encodeURIComponent(mbid)+'/front-250':'');
     if(src){
       const img=document.createElement('img');
       img.alt='Sampul album';
-      img.loading='lazy';
+      img.loading='eager';
       img.referrerPolicy='no-referrer';
       img.src=src;
       img.onerror=()=>img.remove();
