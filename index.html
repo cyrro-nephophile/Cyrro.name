@@ -727,10 +727,13 @@ section[id]{scroll-margin-top:78px;}
 .mg-row::-webkit-scrollbar{display:none;}
 .mg-spacer{flex:0 0 calc(min(66vw,420px) - .8rem);min-width:0;}
 .mg-tile{flex:0 0 clamp(106px,28vw,148px);display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+.mg-icon-copy{display:block;width:100%;padding:0;border:0;border-radius:26%;background:transparent;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent;transition:transform .2s,box-shadow .2s;}
+.mg-icon-copy:active{transform:scale(.95);}
+.mg-icon-copy:focus-visible{outline:3px solid #fff;outline-offset:4px;}
+.mg-icon-copy.copied .mg-ico{box-shadow:0 0 0 3px #16a34a,0 6px 16px rgba(90,15,0,.22);}
 .mg-ico{width:100%;aspect-ratio:1/1;border-radius:26%;object-fit:cover;display:block;box-shadow:0 6px 16px rgba(90,15,0,.22);}
 .mg-name{font-size:.82rem;font-weight:600;line-height:1.25;color:#fff;margin-top:.5rem;max-width:100%;text-shadow:0 1px 4px rgba(120,20,0,.3);}
-.mg-id{font:inherit;font-size:.66rem;font-weight:500;color:#fff;background:rgba(60,12,0,.38);border:0;border-radius:999px;padding:.24rem .58rem;margin-top:.35rem;cursor:pointer;white-space:nowrap;transition:background .25s;}
-.mg-id.copied{background:#16a34a;}
+
 
 /* ══════════════════════
    S5 — QUOTE
@@ -1132,7 +1135,7 @@ a.ex-box::after{bottom:0;border-top:3px solid #0a0a0a;}
     <div class="mg-head">
       <div>
         <div class="mg-title">My Games</div>
-        <div class="mg-sub">Ketuk ID untuk disalin</div>
+        <div class="mg-sub">Ketuk ikon game untuk menyalin ID</div>
       </div>
     </div>
     <div class="mg-stage">
@@ -1142,19 +1145,22 @@ a.ex-box::after{bottom:0;border-top:3px solid #0a0a0a;}
       <div class="mg-row" id="mgRow">
         <div class="mg-spacer" aria-hidden="true"></div>
         <div class="mg-tile">
-          <img class="mg-ico" loading="lazy" decoding="async" src="img/game-hok.webp" alt="Honor of Kings"/>
+          <button class="mg-icon-copy" type="button" data-copy="IAW963" aria-label="Salin ID Honor of Kings" title="Ketuk untuk menyalin ID">
+            <img class="mg-ico" loading="lazy" decoding="async" src="img/game-hok.webp" alt=""/>
+          </button>
           <div class="mg-name">Honor of Kings</div>
-          <button class="mg-id" type="button" data-copy="IAW963">ID IAW963</button>
         </div>
         <div class="mg-tile">
-          <img class="mg-ico" loading="lazy" decoding="async" src="img/game-subway.webp" alt="Subway Surfers"/>
+          <button class="mg-icon-copy" type="button" data-copy="4DPF7NAAZQT2GC" aria-label="Salin ID Subway Surfers" title="Ketuk untuk menyalin ID">
+            <img class="mg-ico" loading="lazy" decoding="async" src="img/game-subway.webp" alt=""/>
+          </button>
           <div class="mg-name">Subway Surfers</div>
-          <button class="mg-id" type="button" data-copy="4DPF7NAAZQT2GC">ID 4DPF7NAAZQT2GC</button>
         </div>
         <div class="mg-tile">
-          <img class="mg-ico" loading="lazy" decoding="async" src="img/game-astro.webp" alt="Astro Arena"/>
+          <button class="mg-icon-copy" type="button" data-copy="Cyrro" aria-label="Salin ID Astro Arena" title="Ketuk untuk menyalin ID">
+            <img class="mg-ico" loading="lazy" decoding="async" src="img/game-astro.webp" alt=""/>
+          </button>
           <div class="mg-name">Astro Arena</div>
-          <button class="mg-id" type="button" data-copy="Cyrro">ID Cyrro</button>
         </div>
       </div>
     </div>
@@ -1225,16 +1231,19 @@ a.ex-box::after{bottom:0;border-top:3px solid #0a0a0a;}
     row.scrollLeft=0;
     fade();
   }
-  document.querySelectorAll('#s4 .mg-id').forEach(function(btn){
+  document.querySelectorAll('#s4 .mg-icon-copy').forEach(function(btn){
     btn.addEventListener('click',function(){
       var text=btn.dataset.copy;
-      var done=function(){btn.classList.add('copied');setTimeout(function(){btn.classList.remove('copied');},1200);};
+      var done=function(){btn.classList.add('copied');btn.setAttribute('aria-label','ID berhasil disalin');setTimeout(function(){btn.classList.remove('copied');btn.setAttribute('aria-label','Salin ID '+btn.querySelector('img').alt);},1200);};
+      var fallback=function(){
+        var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+        ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+        var copied=false;try{copied=document.execCommand('copy');}catch(e){}
+        ta.remove();if(copied)done();
+      };
       if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(done).catch(function(){
-          var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
-          document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();
-        });
-      }
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      }else{fallback();}
     });
   });
 })();
